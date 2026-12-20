@@ -1,7 +1,7 @@
 import { fileURLToPath, URL } from 'node:url';
 import vue from '@vitejs/plugin-vue';
 import { defineConfig } from 'vite';
-import viteCompression from 'vite-plugin-compression';
+import { compression } from 'vite-plugin-compression2';
 import { visualizer } from 'rollup-plugin-visualizer';
 import vuetify from 'vite-plugin-vuetify';
 import { codeInspectorPlugin } from 'code-inspector-plugin';
@@ -38,7 +38,7 @@ export default defineConfig(({ mode }) => {
         : []),
       ...(isProd
         ? [
-            viteCompression(),
+            compression({ algorithms: ['gzip', 'brotli'] }),
             visualizer({
               template: 'treemap',
               open: false,
