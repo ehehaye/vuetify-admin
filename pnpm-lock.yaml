@@ -15,8 +15,8 @@ importers:
         specifier: ~0.2.4
         version: 0.2.6
       '@rthx/vue3-amap':
-        specifier: ~0.1.16
-        version: 0.1.16(vue@3.5.48(typescript@5.9.3))
+        specifier: ~0.2.1
+        version: 0.2.1(vue@3.5.48(typescript@5.9.3))
       '@vue/devtools-api':
         specifier: ^8.2.1
         version: 8.2.1
@@ -777,9 +777,9 @@ packages:
   '@rthx/utils@0.2.6':
     resolution: {integrity: sha512-ylrsqiCb3F4wDtucmS672DRJLimpafLQu4nByBy4VZwR5J+pnisysCZgQszccvp0JXZXBJD9okLkiBW0bCv2gg==}
 
-  '@rthx/vue3-amap@0.1.16':
-    resolution: {integrity: sha512-kKINXoYYWOb07l1Z4iRD+bwyPXtheaWkYlofHbN8uGLxGf9yMBODwVFSPDuH+kEQQSAz7UBtwQmIKTR6AUOZVQ==}
-    engines: {node: '>=18.12.0'}
+  '@rthx/vue3-amap@0.2.1':
+    resolution: {integrity: sha512-0j994dX2eGGi+z4Uwfxt+NaOQYGBuEwRe0iVsM/IDPFLCvVuslqZTuRMeo/4fpf8E/TBNx6g4QpkP9QyPuZpIQ==}
+    engines: {node: '>=20.0.0'}
     peerDependencies:
       vue: ^3.0.0
 
@@ -3511,7 +3511,7 @@ snapshots:
 
   '@rthx/utils@0.2.6': {}
 
-  '@rthx/vue3-amap@0.1.16(vue@3.5.48(typescript@5.9.3))':
+  '@rthx/vue3-amap@0.2.1(vue@3.5.48(typescript@5.9.3))':
     dependencies:
       '@amap/amap-jsapi-loader': 1.0.1
       '@rthx/utils': 0.1.7
