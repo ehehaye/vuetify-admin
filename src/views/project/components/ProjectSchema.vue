@@ -3,6 +3,7 @@ import { useRules } from 'vuetify';
 import { addProject, editProject, getProject } from '@/api/project';
 import type { ProjectCategory, ProjectInfo, ProjectType } from '@/api/project';
 import toast from '@/components/Toast';
+import { usePromiseFn } from '@/composables/usePromiseFn';
 
 type Mode = 'create' | 'edit' | 'view';
 
@@ -25,9 +26,16 @@ const typeOptions: ProjectType[] = ['拔罐', '推拿', '足疗'];
 const categoryOptions: ProjectCategory[] = ['常规', '会员'];
 
 const visible = ref(false);
-const loading = ref(false);
 const mode = ref<Mode>('create');
 const model = ref<ProjectForm>(createEmpty());
+
+// 详情加载与提交保存分别包装，共用 loading 驱动抽屉遮罩与提交按钮
+const { loading: detailLoading, exec: fetchProject } = usePromiseFn(getProject);
+const { loading: saveLoading, exec: saveProject } = usePromiseFn(
+  (payload: ProjectInfo) =>
+    mode.value === 'create' ? addProject(payload) : editProject(payload),
+);
+const loading = computed(() => detailLoading.value || saveLoading.value);
 
 const nameRules = useRules(() => [['required', '请输入项目名称']]);
 const tagsRules = useRules(() => [
@@ -106,13 +114,11 @@ async function open(id?: string, nextMode: Mode = 'edit') {
 
   if (!id) return;
 
-  loading.value = true;
   try {
-    model.value = toForm(await getProject(id));
+    const project = await fetchProject(id);
+    if (project) model.value = toForm(project);
   } catch {
     visible.value = false;
-  } finally {
-    loading.value = false;
   }
 }
 
@@ -128,23 +134,20 @@ function reset() {
 async function submit() {
   if (isView.value) return;
 
-  loading.value = true;
+  const isCreate = mode.value === 'create';
   try {
     const payload = toPayload();
-    if (payload.id) {
-      await editProject(payload);
-      toast.success({ message: '编辑项目成功' });
-      emit('saved', 'edit');
-    } else {
-      await addProject(payload);
+    await saveProject(payload);
+    if (isCreate) {
       toast.success({ message: '新增项目成功' });
       emit('saved', 'create');
+    } else {
+      toast.success({ message: '编辑项目成功' });
+      emit('saved', 'edit');
     }
     close();
   } catch {
     // 请求层已统一提示错误
-  } finally {
-    loading.value = false;
   }
 }
 

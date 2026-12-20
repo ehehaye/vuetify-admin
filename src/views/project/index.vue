@@ -6,17 +6,8 @@ import type { ProjectInfo } from '@/api/project';
 import toast from '@/components/Toast';
 import ProjectSchema from './components/ProjectSchema.vue';
 
-interface DataTableExpose {
-  reload: (resetPage?: boolean) => void;
-  refresh: (resetPage?: boolean) => void;
-}
-
-interface ProjectSchemaExpose {
-  open: (id?: string, mode?: 'edit' | 'view') => Promise<void>;
-}
-
-const tableRef = ref<DataTableExpose | null>(null);
-const schemaRef = ref<ProjectSchemaExpose | null>(null);
+const tableRef = useTemplateRef('tableRef');
+const schemaRef = ref<InstanceType<typeof ProjectSchema> | null>(null);
 
 const query = reactive({ name: '' });
 
