@@ -2,25 +2,22 @@
 import toast from '@/components/Toast';
 
 interface Props {
-  modelValue?: string;
   readonly?: boolean;
   maxSize?: number;
   label?: string;
 }
 
 const props = withDefaults(defineProps<Props>(), {
-  modelValue: '',
   readonly: false,
   maxSize: 1024,
   label: '项目封面',
 });
 
-const emit = defineEmits<{
-  'update:modelValue': [value: string];
-}>();
+// 图片地址双向绑定（data URL），兼容父组件 v-model 用法
+const model = defineModel<string>({ default: '' });
 
 const file = ref<File | File[] | undefined>();
-const preview = ref(props.modelValue);
+const preview = ref(model.value);
 const maxMB = computed(() => Math.round(props.maxSize / 1024));
 
 const selectedFile = (value: File | File[] | undefined) =>
@@ -49,30 +46,27 @@ watch(file, async (value) => {
   const selected = selectedFile(value);
 
   if (!selected) {
-    preview.value = props.modelValue;
-    emit('update:modelValue', '');
+    preview.value = model.value;
+    model.value = '';
     return;
   }
 
   try {
     const dataUrl = await readAsDataUrl(selected);
     preview.value = dataUrl;
-    emit('update:modelValue', dataUrl);
+    model.value = dataUrl;
   } catch {
     toast.error({ message: '图片读取失败' });
   }
 });
 
-watch(
-  () => props.modelValue,
-  (value) => {
-    if (!selectedFile(file.value)) preview.value = value;
-  },
-);
+watch(model, (value) => {
+  if (!selectedFile(file.value)) preview.value = value;
+});
 
 function reset() {
   file.value = undefined;
-  preview.value = props.modelValue;
+  preview.value = model.value;
 }
 
 function handleRejected() {

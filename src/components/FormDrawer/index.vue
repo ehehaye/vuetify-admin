@@ -2,22 +2,23 @@
 import type { VForm } from 'vuetify/components';
 
 interface Props {
-  modelValue: boolean;
   title?: string;
   subtitle?: string;
   loading?: boolean;
   width?: number | string;
 }
 
-const props = withDefaults(defineProps<Props>(), {
+withDefaults(defineProps<Props>(), {
   title: '',
   subtitle: '',
   loading: false,
   width: 560,
 });
 
+// 抽屉开关双向绑定，兼容父组件 v-model / :model-value 用法
+const model = defineModel<boolean>({ required: true });
+
 const emit = defineEmits<{
-  'update:modelValue': [value: boolean];
   submit: [];
   closed: [];
 }>();
@@ -25,7 +26,7 @@ const emit = defineEmits<{
 const formRef = ref<InstanceType<typeof VForm> | null>(null);
 
 function close() {
-  emit('update:modelValue', false);
+  model.value = false;
 }
 
 async function submit() {
@@ -33,27 +34,23 @@ async function submit() {
   if (valid) emit('submit');
 }
 
-watch(
-  () => props.modelValue,
-  async (open) => {
-    if (open) return;
-    await nextTick();
-    formRef.value?.resetValidation();
-    emit('closed');
-  },
-);
+watch(model, async (open) => {
+  if (open) return;
+  await nextTick();
+  formRef.value?.resetValidation();
+  emit('closed');
+});
 
 defineExpose({ submit, close });
 </script>
 
 <template>
   <v-navigation-drawer
-    :model-value="modelValue"
+    v-model="model"
     :width="width"
     location="right"
     temporary
     class="form-drawer"
-    @update:model-value="emit('update:modelValue', $event)"
   >
     <div class="tw:flex tw:h-full tw:flex-col">
       <div
