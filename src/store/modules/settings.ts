@@ -33,6 +33,15 @@ export const useSettingStore = defineStore('setting', () => {
     { immediate: true },
   );
 
+  // vue3-amap 依据 html[data-theme] 切换地图控件的深色样式
+  watch(
+    isDark,
+    (dark) => {
+      document.documentElement.dataset.theme = dark ? 'dark' : 'light';
+    },
+    { immediate: true },
+  );
+
   watch(lgAndUp, (value) => {
     navigation.value = value;
   });

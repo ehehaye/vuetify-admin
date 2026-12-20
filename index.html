@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="zh-CN">
+<html lang="zh-CN" data-theme="light">
 
 <head>
   <meta charset="utf-8">
@@ -31,6 +31,8 @@
         };
         var color = localStorage.getItem('theme-color') || localStorage.getItem('color') || 'indigo';
         var root = document.documentElement;
+        // 显式设置主题，避免 vue3-amap 在用户选择浅色/深色时仍跟随系统
+        root.setAttribute('data-theme', dark ? 'dark' : 'light');
         root.style.setProperty('--boot-bg', dark ? '#0C1116' : '#F5F7FA');
         root.style.setProperty('--boot-surface', dark ? '#151C23' : '#FFFFFF');
         root.style.setProperty('--boot-primary', palette[color] || palette.indigo);
